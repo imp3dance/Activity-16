@@ -1,0 +1,79 @@
+PART 1 — IP Address Filter
+1. What IP address was filtered?
+192.168.1.83
+2. Was the IP acting as source or destination?
+When filtering with ip.addr ==, it displays packets where the IP is acting as both the source (sending data) and the destination (receiving data).
+3. What protocols were observed?
+Typically, you will observe TCP, TLS (for secure web traffic), UDP, and DNS.
+
+PART 2 — TCP Port Filter
+1. What service commonly uses port 443?
+Port 443 is the standard port for HTTPS (Hypertext Transfer Protocol Secure).
+2. Was the traffic encrypted?
+Yes. Traffic on port 443 uses TLS/SSL encryption, so the payload data is unreadable.
+3. What websites generated the traffic?
+Google, Yahoo, GitHub, Youtube, and Speedtest.
+
+PART 3 — Protocol Filter
+1. Was the traffic readable?
+Yes. HTTP transmits data in plaintext, making it easily readable using the "Follow TCP Stream" feature.
+2. Why is HTTP insecure?
+It lacks encryption. Anyone capturing packets on the network can read the contents of the transmission.
+3. What information was exposed?
+If you performed a login on the vulnerable test sites, the plaintext usernames, passwords, cookies, and requested URLs were exposed in the packet payload.
+
+PART 4 — Source and Destination Filter
+1. Which device initiated communication?
+The source device (ip.src), which is your Kali VM, initiated the communication by sending the request to the destination (ip.dst).
+2. What protocol was used?
+Depending on the site, usually TCP (to establish the connection) followed by HTTP or TLS.
+3. Were responses included?
+No. Because the filter specified ip.src == 192.168.1.83, it only shows outgoing traffic. To see the responses, you would need to reverse the source and destination or use ip.addr.
+
+PART 5 — MAC Address Filter
+1. What is a MAC address?
+A Media Access Control (MAC) address is a unique, physical hardware identifier assigned to a network interface controller (NIC) by the manufacturer.
+2. Is it different from an IP address?
+Yes. A MAC address operates at Layer 2 (Data Link) and is permanent for local network delivery, whereas an IP address operates at Layer 3 (Network) and is logically assigned for routing across the internet.
+3. What packets involved this MAC?
+Nearly all packets sent or received by your machine will contain its MAC address in the Ethernet frame header, including ARP, IPv4, and IPv6 packets.
+
+PART 6 — Conversations Filter
+1. What service uses port 443?
+HTTPS (Secure web traffic).
+2. Was the payload encrypted?
+Yes. Because it is HTTPS over port 443, the application data payload is encrypted using TLS.
+3. What protocols appeared?
+TCP (for the three-way handshake) followed by TLSv1.2 or TLSv1.3 (for the encrypted session).
+
+PART 7 — Exclude Filter
+1. What protocol was excluded?
+The ARP (Address Resolution Protocol) was excluded using the !arp operator.
+2. Why remove ARP traffic?
+ARP is a noisy broadcast protocol used continuously on local networks to map IPs to MAC addresses. It clutters the Wireshark display when you are trying to analyze higher-level web traffic.
+3. Did analysis become easier?
+Yes, removing background broadcast noise allows analysts to focus clearly on the specific TCP/IP conversations of interest.
+
+PART 8 — TCP Flags Filter
+1. What is a SYN packet?
+A SYN (Synchronize) packet is the very first step in the TCP three-way handshake, used to initiate a connection with a remote server.
+2. Why is SYN important?
+It establishes the sequence numbers and signals the intent to open a reliable communication channel.
+3. How can attackers abuse SYN packets?
+Attackers use them for port scanning (like Nmap's SYN scan) to see what ports are open, or they send thousands of incomplete SYN requests in a SYN Flood (DDoS) attack to exhaust a server's resources.
+
+PART 9 — DNS Queries Filter
+1. What is DNS?
+The Domain Name System (DNS) translates human-readable domain names (like google.com) into numerical IP addresses that computers use to route traffic.
+2. Why are DNS queries important?
+In security analysis, DNS queries reveal exactly which websites or external servers a machine is attempting to communicate with, often revealing malware command-and-control (C2) domains before a connection is even established.
+3. What domains were requested?
+(List the websites you browsed during the capture, e.g., google.com, youtube.com).
+
+PART 10 — Packet Length Filter
+1. Why are some packets large?
+They carry large payloads of data, maximizing the Maximum Transmission Unit (MTU) of the network to transfer data efficiently.
+2. What applications generate large packets?
+Video streaming (YouTube, Netflix), large file downloads, and speed tests.
+3. Could large packets indicate file transfers?
+Yes. In a SOC environment, an unexpected outbound surge of large packets could indicate data exfiltration (a malicious file transfer).
